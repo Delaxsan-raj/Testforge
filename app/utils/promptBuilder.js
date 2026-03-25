@@ -3,6 +3,7 @@
  */
 export function buildPrompt({
   url, env, user, pass, figmaUrl, desc, tech, framework,
+  coverageMode = 'balanced', caseBudget = 'cover all relevant test cases',
   userStories, selectedModules, contextOnly = false, screenshots, figmaImages,
   types
 }) {
@@ -39,7 +40,7 @@ export function buildPrompt({
     });
   }
 
-  prompt += `\n[TEST CONFIGURATION]\n- Types: ${types.join(', ')}\n- Coverage: Generate all relevant test cases for the provided modules and context\n`;
+  prompt += `\n[TEST CONFIGURATION]\n- Types: ${types.join(', ')}\n- Cost Mode: ${coverageMode}\n- Coverage Budget: ${caseBudget}\n`;
 
   if (screenshots.length) {
     prompt += `\n[SCREENSHOTS PROVIDED]\n`;
@@ -57,11 +58,12 @@ export function buildPrompt({
 
  prompt += `\n[INSTRUCTIONS]
 1. Generate comprehensive test cases covering ALL selected modules.
-1a. Cover the provided modules and context completely instead of limiting output to a fixed per-module count.
+1a. Respect the coverage budget and do not exceed it.
 1b. Use the discovered module hierarchy and page cues. If an item is "Users > Roles", generate test cases specifically for that submodule instead of generic "Users" scenarios.
 1c. If no modules were discovered, infer practical feature areas from the provided screenshots, Figma, URL, manual context, and user stories before writing test cases.
 2. For each module include: positive flows, negative flows, edge cases, boundary values where applicable.
 2a. When screenshots, user stories, or manual descriptions are provided, ground the test cases in those actual inputs instead of generic placeholder scenarios.
+2b. Prioritize highest-risk, highest-value scenarios first when the budget is limited.
 3. For API test types: include endpoint validation, status codes, payload validation, auth token handling.
 4. For UI test types: include layout consistency, responsive behavior, visual regressions, accessibility basics.
 5. Assign priority per test case based on business impact and release risk. Use P1 for must-pass critical user journeys and P2 for broader regression coverage.

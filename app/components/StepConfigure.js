@@ -61,7 +61,7 @@ export default function StepConfigure() {
             onClick={() => handleSelectModel('gemini')}
           >
             <div className="name">◇ Gemini</div>
-            <div className="sub">gemini-2.5-flash · fast + cheap</div>
+            <div className="sub">gemini-2.5-flash-lite · lowest cost</div>
           </div>
           <div
             className={`model-tab${model === 'gpt' ? ' active' : ''}`}

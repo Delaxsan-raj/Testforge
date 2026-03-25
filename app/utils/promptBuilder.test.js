@@ -29,8 +29,8 @@ describe('Prompt Builder', () => {
       types: ['E2E/Functional'],
     });
 
-    expect(prompt).toContain('Coverage: Generate all relevant test cases');
-    expect(prompt).toContain('instead of limiting output to a fixed per-module count');
+    expect(prompt).toContain('Coverage Budget: cover all relevant test cases');
+    expect(prompt).toContain('Respect the coverage budget');
   });
 
   test('includes discovered routes and submodule labels in the prompt', () => {
@@ -129,6 +129,30 @@ describe('Prompt Builder', () => {
     expect(prompt).toContain('As an admin, I can invite members and assign roles.');
     expect(prompt).toContain('Use the actual uploaded screenshots');
     expect(prompt).toContain('ground the test cases in those actual inputs');
+  });
+
+  test('supports cheapest mode prompt budgeting', () => {
+    const prompt = buildPrompt({
+      url: '',
+      env: '',
+      user: '',
+      pass: '',
+      figmaUrl: '',
+      desc: '',
+      userStories: '',
+      tech: '',
+      framework: '',
+      coverageMode: 'cheapest',
+      caseBudget: '3-5 total per selected area',
+      selectedModules: ['Auth'],
+      screenshots: [],
+      figmaImages: [],
+      types: ['E2E/Functional'],
+    });
+
+    expect(prompt).toContain('Cost Mode: cheapest');
+    expect(prompt).toContain('Coverage Budget: 3-5 total per selected area');
+    expect(prompt).toContain('Prioritize highest-risk, highest-value scenarios first');
   });
 });
 

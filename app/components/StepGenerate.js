@@ -21,6 +21,16 @@ function getBatchSize(model) {
   return 3;
 }
 
+function getCoverageMode() {
+  return document.getElementById('coverageMode')?.value || 'balanced';
+}
+
+function getCaseBudget(coverageMode, hasModules) {
+  if (coverageMode === 'cheapest') return hasModules ? '3-5 total per selected area' : '8-12 total across all inferred areas';
+  if (coverageMode === 'lean') return hasModules ? '5-8 total per selected area' : '12-18 total across all inferred areas';
+  return hasModules ? 'cover all important test cases for each selected area' : 'cover all important inferred areas from the provided context';
+}
+
 function normalizeIds(testCases) {
   return testCases.map((tc, i) => ({
     ...tc,
@@ -106,6 +116,8 @@ export default function StepGenerate() {
 
     try {
       const framework = document.getElementById('framework')?.value || 'Playwright';
+      const coverageMode = getCoverageMode();
+      const includeImages = document.getElementById('includeVisualContext')?.checked ?? true;
       const types = [];
       if (document.getElementById('chk-e2e')?.checked) types.push('E2E/Functional');
       if (document.getElementById('chk-api')?.checked) types.push('API');
@@ -126,7 +138,8 @@ export default function StepGenerate() {
       const moduleBatches = chunkModules(effectiveAreas, getBatchSize(model));
       const combined = [];
       const totalBatches = moduleBatches.length;
-      const visualInputs = [...screenshots, ...figmaImages];
+      const visualInputs = includeImages ? [...screenshots, ...figmaImages] : [];
+      const caseBudget = getCaseBudget(coverageMode, selectedAreas.length > 0);
 
       const generateBatch = async (batchModules, batchIndex, attempt = 0) => {
         const prompt = buildPrompt({
@@ -139,10 +152,12 @@ export default function StepGenerate() {
           userStories,
           tech,
           framework,
+          coverageMode,
+          caseBudget,
           selectedModules: batchModules,
           contextOnly: !selectedAreas.length,
-          screenshots,
-          figmaImages,
+          screenshots: includeImages ? screenshots : [],
+          figmaImages: includeImages ? figmaImages : [],
           types,
         });
 
@@ -282,6 +297,26 @@ export default function StepGenerate() {
               <option>Manual</option>
             </select>
           </div>
+        </div>
+        <div className="form-row">
+          <div className="form-group">
+            <label>Cost Mode</label>
+            <select id="coverageMode" defaultValue="lean">
+              <option value="cheapest">Cheapest (smallest output)</option>
+              <option value="lean">Lean</option>
+              <option value="balanced">Balanced</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Visual Context</label>
+            <label className="check-item" style={{ marginTop: '10px' }}>
+              <input type="checkbox" id="includeVisualContext" defaultChecked />
+              Send screenshots/Figma images to the AI
+            </label>
+          </div>
+        </div>
+        <div style={{ fontSize: '.82rem', color: 'var(--text3)' }}>
+          Cheapest mode plus disabling visual context is the lowest-cost setup. Screenshots stay uploaded in the UI, but they will not be sent unless this checkbox is enabled.
         </div>
       </div>
 

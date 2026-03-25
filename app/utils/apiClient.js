@@ -2,7 +2,7 @@
  * API integration for Gemini and ChatGPT
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-2.5-flash-lite';
 const TEST_CASE_KEYS = [
   'id',
   'module',
@@ -130,8 +130,8 @@ export async function callGemini(apiKey, prompt, images = []) {
         generationConfig: {
           responseMimeType: 'application/json',
           responseJsonSchema: GEMINI_RESPONSE_SCHEMA,
-          temperature: 0.4,
-          maxOutputTokens: 8192,
+          temperature: 0.2,
+          maxOutputTokens: 4096,
         },
       }),
     }
@@ -162,8 +162,8 @@ export async function callChatGPT(apiKey, prompt, images = []) {
     body: JSON.stringify({
       model: 'gpt-4o-mini',
       response_format: { type: 'json_object' },
-      temperature: 0.4,
-      max_tokens: 8192,
+      temperature: 0.2,
+      max_tokens: 4096,
       messages: [
         {
           role: 'system',
